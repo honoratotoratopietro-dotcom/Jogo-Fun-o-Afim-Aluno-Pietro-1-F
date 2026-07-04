@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Missão Função Afim</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#0f172a,#1e3a8a);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+color:white;
+}
+
+#game{
+width:900px;
+height:600px;
+background:#111827;
+border:4px solid cyan;
+border-radius:20px;
+padding:20px;
+position:relative;
+overflow:hidden;
+}
+
+h1{
+text-align:center;
+margin-bottom:20px;
+color:#00e5ff;
+}
+
+#inicio{
+text-align:center;
+margin-top:120px;
+}
+
+button{
+padding:15px 35px;
+font-size:20px;
+border:none;
+border-radius:10px;
+background:#00bcd4;
+color:white;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.1);
+background:#0097a7;
+}
+
+#jogo{
+display:none;
+}
+
+.status{
+display:flex;
+justify-content:space-between;
+margin-bottom:20px;
+}
+
+.barra{
+width:250px;
+height:25px;
+background:#555;
+border-radius:20px;
+overflow:hidden;
+}
+
+.vida{
+height:100%;
+width:100%;
+background:lime;
+transition:0.5s;
+}
+
+#arena{
+display:flex;
+justify-content:space-around;
+align-items:center;
+margin-top:30px;
+}
+
+.personagem{
+text-align:center;
+font-size:80px;
+}
+
+.nome{
+font-size:22px;
+margin-top:10px;
+}
+
+#painel{
+margin-top:40px;
+text-align:center;
+}
+
+#pergunta{
+font-size:28px;
+margin-bottom:20px;
+}
+
+input{
+padding:12px;
+font-size:22px;
+width:150px;
+text-align:center;
+border-radius:8px;
+border:none;
+}
+
+#mensagem{
+margin-top:20px;
+font-size:24px;
+font-weight:bold;
+height:35px;
+}
+
+#placar{
+position:absolute;
+top:20px;
+right:20px;
+font-size:22px;
+}
+
+#tempo{
+position:absolute;
+top:20px;
+left:20px;
+font-size:22px;
+}
+
+#fim{
+display:none;
+text-align:center;
+margin-top:150px;
+}
+
+#fim h2{
+font-size:50px;
+margin-bottom:20px;
+}
+
+#fim p{
+font-size:28px;
+margin-bottom:30px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="inicio">
+
+<h1>MISSÃO: FUNÇÃO AFIM</h1>
+
+<p style="font-size:22px;margin:30px;">
+Derrote o robô resolvendo funções afins.
+Cada acerto causa dano.
+Cada erro faz você perder vida.
+</p>
+
+<button onclick="iniciar()">Jogar</button>
+
+</div>
+
+<div id="jogo">
+
+<div id="tempo">
+⏱ Tempo:
+<span id="cronometro">60</span>
+</div>
+
+<div id="placar">
+⭐ Pontos:
+<span id="pontos">0</span>
+</div>
+
+<div class="status">
+
+<div>
+
+<h3>Jogador</h3>
+
+<div class="barra">
+<div class="vida" id="vidaJogador"></div>
+</div>
+
+</div>
+
+<div>
+
+<h3>Robô</h3>
+
+<div class="barra">
+<div class="vida" id="vidaRobo"></div>
+</div>
+
+</div>
+
+</div>
+
+<div id="arena">
+
+<div class="personagem">
+🧑
+<div class="nome">Você</div>
+</div>
+
+<div style="font-size:70px;">
+⚔️
+</div>
+
+<div class="personagem">
+🤖
+<div class="nome">X-CALC</div>
+</div>
+
+</div>
+
+<div id="painel">
+
+<div id="pergunta"></div>
+
+<input type="number" id="resposta">
+
+<br><br>
+
+<button onclick="verificar()">
+Atacar
+</button>
+
+<div id="mensagem"></div>
+
+</div>
+
+</div>
+
+<div id="fim">
+
+<h2 id="tituloFinal"></h2>
+
+<p id="textoFinal"></p>
+
+<button onclick="location.reload()">
+Jogar novamente
+</button>
+
+</div>
+
+</div>
+<script>
+
+let vidaJogador = 100;
+let vidaRobo = 100;
+let pontos = 0;
+let tempo = 60;
+
+let a;
+let b;
+let x;
+let respostaCorreta;
+
+let cronometro;
+
+function iniciar(){
+
+document.getElementById("inicio").style.display="none";
+document.getElementById("jogo").style.display="block";
+
+novaPergunta();
+
+cronometro=setInterval(function(){
+
+tempo--;
+
+document.getElementById("cronometro").innerHTML=tempo;
+
+if(tempo<=0){
+
+clearInterval(cronometro);
+
+fimDeJogo(false);
+
+}
+
+},1000);
+
+}
+
+function novaPergunta(){
+
+a=Math.floor(Math.random()*9)+1;
+
+b=Math.floor(Math.random()*21)-10;
+
+x=Math.floor(Math.random()*11);
+
+respostaCorreta=(a*x)+b;
+
+let sinal="";
+
+if(b>=0){
+
+sinal="+";
+
+}
+
+document.getElementById("pergunta").innerHTML=
+"Calcule: f(x) = "+a+"x "+sinal+b+
+"<br>Para x = "+x;
+
+document.getElementById("resposta").value="";
+
+}
+
+function verificar(){
+
+let resposta=
+Number(document.getElementById("resposta").value);
+
+if(resposta===respostaCorreta){
+
+acerto();
+
+}else{
+
+erro();
+
+}
+
+}
+
+function acerto(){
+
+document.getElementById("mensagem").style.color="lime";
+
+document.getElementById("mensagem").innerHTML=
+"✔ Ataque perfeito!";
+
+vidaRobo-=20;
+
+if(vidaRobo<0){
+
+vidaRobo=0;
+
+}
+
+pontos+=10;
+
+atualizar();
+
+if(vidaRobo<=0){
+
+clearInterval(cronometro);
+
+fimDeJogo(true);
+
+return;
+
+}
+
+setTimeout(novaPergunta,1200);
+
+}
+
+function erro(){
+
+document.getElementById("mensagem").style.color="red";
+
+document.getElementById("mensagem").innerHTML=
+"❌ O robô contra-atacou!";
+
+vidaJogador-=20;
+
+if(vidaJogador<0){
+
+vidaJogador=0;
+
+}
+
+atualizar();
+
+if(vidaJogador<=0){
+
+clearInterval(cronometro);
+
+fimDeJogo(false);
+
+return;
+
+}
+
+setTimeout(novaPergunta,1200);
+
+}
+
+function atualizar(){
+
+document.getElementById("vidaJogador").style.width=
+vidaJogador+"%";
+
+document.getElementById("vidaRobo").style.width=
+vidaRobo+"%";
+
+document.getElementById("pontos").innerHTML=
+pontos;
+
+}
+
+function fimDeJogo(vitoria){
+
+document.getElementById("jogo").style.display="none";
+
+document.getElementById("fim").style.display="block";
+
+if(vitoria){
+
+document.getElementById("tituloFinal").innerHTML=
+"🏆 VOCÊ VENCEU!";
+
+document.getElementById("textoFinal").innerHTML=
+"Você derrotou o robô X-CALC!<br>Pontuação: "+pontos;
+
+}else{
+
+document.getElementById("tituloFinal").innerHTML=
+"💀 GAME OVER";
+
+document.getElementById("textoFinal").innerHTML=
+"O robô venceu.<br>Pontuação: "+pontos;
+
+}
+
+}
+
+</script>
+
+<style>
+
+@keyframes ataqueJogador{
+0%{transform:translateX(0);}
+50%{transform:translateX(40px);}
+100%{transform:translateX(0);}
+}
+
+@keyframes ataqueRobo{
+0%{transform:translateX(0);}
+50%{transform:translateX(-40px);}
+100%{transform:translateX(0);}
+}
+
+.atacarJogador{
+animation:ataqueJogador .4s;
+}
+
+.atacarRobo{
+animation:ataqueRobo .4s;
+}
+
+#vidaJogador{
+background:lime;
+}
+
+#vidaRobo{
+background:red;
+}
+
+body{
+overflow:hidden;
+}
+
+</style>
+
+<script>
+
+const personagens=document.querySelectorAll(".personagem");
+
+function animarJogador(){
+
+personagens[0].classList.add("atacarJogador");
+
+setTimeout(()=>{
+personagens[0].classList.remove("atacarJogador");
+},400);
+
+}
+
+function animarRobo(){
+
+personagens[1].classList.add("atacarRobo");
+
+setTimeout(()=>{
+personagens[1].classList.remove("atacarRobo");
+},400);
+
+}
+
+const acertoOriginal=acerto;
+acerto=function(){
+
+animarJogador();
+
+acertoOriginal();
+
+};
+
+const erroOriginal=erro;
+erro=function(){
+
+animarRobo();
+
+erroOriginal();
+
+};
+
+function atualizar(){
+
+document.getElementById("vidaJogador").style.width=vidaJogador+"%";
+document.getElementById("vidaRobo").style.width=vidaRobo+"%";
+document.getElementById("pontos").innerHTML=pontos;
+
+if(vidaJogador<=60){
+document.getElementById("vidaJogador").style.background="orange";
+}
+
+if(vidaJogador<=30){
+document.getElementById("vidaJogador").style.background="red";
+}
+
+if(vidaRobo<=60){
+document.getElementById("vidaRobo").style.background="orange";
+}
+
+if(vidaRobo<=30){
+document.getElementById("vidaRobo").style.background="darkred";
+}
+
+}
+
+</script>
